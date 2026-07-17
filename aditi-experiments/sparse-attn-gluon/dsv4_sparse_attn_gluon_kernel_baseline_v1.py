@@ -38,35 +38,75 @@ def sparse_attn_kernel(
     threads = 256
     num_blocks = tl.cdiv(topk, BLOCK)
 
+    # ---- Minimum layouts required for a Gluon dot (dot_fma) ----
+    # 1 BlockedLayout parent + 1 DotOperandLayout per operand; acc uses the BlockedLayout.
+    blocked: gl.constexpr = gl.BlockedLayout([1, 1], [16, 4], [gl.num_warps(), 1], [1, 0])
+    dot_q_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=0, k_width=0)
+    dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=1, k_width=0)
+
     #initialize tensors
-    accumulate_output = gl.zeros(shape=[h,d], dtype=gl.float32, layout =None)
+    acc_o = gl.zeros(shape=[h,d], dtype=gl.float32, layout =None)
     sum_exp = gl.zeros(shape=[h], dtype=gl.float32, layout=None)
     scores_max = gl.full(shape=[h], value=float('-inf'), dtype=gl.float32)
     #later change to be gl.allocate_shared_memory(gl.float32, shape=, layout=) and async_load refer to this: https://triton-lang.org/main/getting-started/tutorials/gluon/async-copy.html
     # later can use warp_pipeline_stage to have pipelining. but for now ignore num_stages
-    
-    head_indices = gl.arange(0, h, layout=None)   # [0, 1, ..., h-1]
-    dim_indices = gl.arange(0, d, layout=None)   # [0, 1, ..., d-1]
+
+    head_indices = gl.arange(0, h, layout=gl.SliceLayout(1, blocked))   # [0, 1, ..., h-1]
+    dim_indices = gl.arange(0, d, layout=gl.SliceLayout(0, blocked))   # [0, 1, ..., d-1]
 
     q_ptrs = (q + by*stride_qb + bx * stride_qm + head_indices[:, None]*stride_qh + dim_indices[None, :]*stride_qd)
-    q_block = tl.load(q_ptrs) 
+    q_block = gl.load(q_ptrs)
+    q_dot = gl.convert_layout(q_block, dot_q_layout)
 
-    offs_block = gl.arange(0, BLOCK, layout=None) # (this is i )use this is you are loading multiple elems across this dimension
+    # idxs is used in two orientations: as rows of the kv tile [BLOCK, d] and as
+    # columns of acc_s [h, BLOCK]. offs_row indexes the kv rows (dim 0 of that tile).
+    offs_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, blocked)) # (this is i) rows of kv tile
+    offs_col = gl.arange(0, BLOCK, layout=gl.SliceLayout(0, blocked)) # cols of acc_s tile
     for t in range(num_blocks):
-        mask_idxs = t * BLOCK + offs_block < topk  
-        idxs = gl.load(topk_idxs + by * stride_topk_b + bx * stride_topk_m + stride_topk_k * (t * BLOCK * offs_block), mask=mask_idxs, other=-1)
+        mask_row = (t * BLOCK + offs_row) < topk
+        idxs = gl.load(topk_idxs + by * stride_topk_b + bx * stride_topk_m + (t * BLOCK + offs_row) * stride_topk_k, mask=mask_row, other=-1)
 
         mask_kv_idx = idxs != -1
         kv_global = gl.load(kv + by*stride_kvb + idxs[:, None]*stride_kvn + dim_indices[None,:]*stride_kvd, mask=mask_kv_idx[:, None], other=0.0)
-        
-        acc_s = tl.where(idxs[None, :]!=-1, 0.0, float('-inf') )
-        acc_s = gl.dot_fma(q_block, tl.trans(kv_global), acc=acc_s)
-        
+        kv_dot = gl.convert_layout(gl.permute(kv_global, [1, 0]), dot_k_layout)
 
-        
+        acc_s = gl.zeros([h, BLOCK], gl.float32, blocked)
+        acc_s = gl.dot_fma(q_dot, kv_dot, acc=acc_s)
+        # mask padding columns; idxs == -1 exactly when t*BLOCK + col >= topk
+        mask_col = (t * BLOCK + offs_col) < topk
+        acc_s = gl.where(mask_col[None, :], acc_s, float('-inf'))
+
+        acc_s = acc_s * scale
+        scores_max_prev = scores_max
+        scores_max = gl.maximum(scores_max, gl.max(acc_s, axis=1))  # now update
+        scores_scale = gl.exp(scores_max_prev - scores_max)
+
+        acc_s = gl.exp(acc_s - scores_max[:, None])
+
+        scores_sum = gl.sum(acc_s, axis=1)
+
+        sum_exp = sum_exp * scores_scale + scores_sum
+
+        acc_s_cast = acc_s.to(gl.bfloat16)
+
+        acc_o *= scores_scale[:, None]
 
 
+        acc_s_dot = gl.convert_layout(acc_s_cast, dot_p_layout)   # operand_index=0
+        kv_v_dot  = gl.convert_layout(kv_global, dot_v_layout)     # operand_index=1, NO transpose
+        acc_o = gl.dot_fma(acc_s_dot, kv_v_dot, acc=acc_o)   #GEMM
+    
+    #outside loop 
+    head_idx = gl.arange(0, h, layout=<layout>) #double check these 2 and specify a layout
+    sink = gl.load(attn_sink + head_idx)    
+    sum_exp += gl.exp(attn_sink - scores_max)
 
+    acc_o = acc_o / sum_exp[:, None]  # need to check layout is right 
+
+
+    o_ptrs = (o + by*stride_ob + bx*stride_om + head_indices[:, None]*stride_oh + dim_indices[None, :]*stride_od) #output in its format 
+    gl.store(o_ptrs, acc_o.to(gl.bfloat16))
+    # i think no return needed 
 
 
 # calls the sparse_attn_kernel gluon kernel
