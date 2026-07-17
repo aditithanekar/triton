@@ -43,11 +43,13 @@ def sparse_attn_kernel(
     blocked: gl.constexpr = gl.BlockedLayout([1, 1], [16, 4], [gl.num_warps(), 1], [1, 0])
     dot_q_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=0, k_width=0)
     dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=1, k_width=0)
+    dot_p_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=0, k_width=0)
+    dot_v_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=1, k_width=0)
 
     #initialize tensors
-    acc_o = gl.zeros(shape=[h,d], dtype=gl.float32, layout =None)
-    sum_exp = gl.zeros(shape=[h], dtype=gl.float32, layout=None)
-    scores_max = gl.full(shape=[h], value=float('-inf'), dtype=gl.float32)
+    acc_o = gl.zeros(shape=[h,d], dtype=gl.float32, layout =blocked)
+    sum_exp = gl.zeros(shape=[h], dtype=gl.float32, layout=gl.SliceLayout(1, blocked))
+    scores_max = gl.full(shape=[h], value=float('-inf'), dtype=gl.float32, layout=gl.SliceLayout(1, blocked))
     #later change to be gl.allocate_shared_memory(gl.float32, shape=, layout=) and async_load refer to this: https://triton-lang.org/main/getting-started/tutorials/gluon/async-copy.html
     # later can use warp_pipeline_stage to have pipelining. but for now ignore num_stages
 
@@ -97,9 +99,9 @@ def sparse_attn_kernel(
         acc_o = gl.dot_fma(acc_s_dot, kv_v_dot, acc=acc_o)   #GEMM
     
     #outside loop 
-    head_idx = gl.arange(0, h, layout=<layout>) #double check these 2 and specify a layout
+    head_idx = gl.arange(0, h, layout=gl.SliceLayout(1, blocked)) #double check these 2 and specify a layout
     sink = gl.load(attn_sink + head_idx)    
-    sum_exp += gl.exp(attn_sink - scores_max)
+    sum_exp += gl.exp(sink - scores_max)
 
     acc_o = acc_o / sum_exp[:, None]  # need to check layout is right 
 
