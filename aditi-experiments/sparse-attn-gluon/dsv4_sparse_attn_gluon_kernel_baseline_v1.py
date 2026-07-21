@@ -36,10 +36,13 @@ def sparse_attn_kernel(
     #   attn_sink [h]              per-head bias added to the softmax denominator
     #   topk_idxs [b, m, topk]     for each query, which KV rows to attend to
     q, kv, o, attn_sink, topk_idxs,
-    stride_qb, stride_qm, stride_qh, stride_qd,
-    stride_kvb, stride_kvn, stride_kvd,
-    stride_ob, stride_om, stride_oh, stride_od,
-    stride_topk_b, stride_topk_m, stride_topk_k,
+    # Strides are constexpr: they're derived from the (fixed) shapes, so making
+    # them compile-time constants lets the compiler constant-fold the pointer
+    # arithmetic instead of doing runtime multiplies in every load/store.
+    stride_qb: gl.constexpr, stride_qm: gl.constexpr, stride_qh: gl.constexpr, stride_qd: gl.constexpr,
+    stride_kvb: gl.constexpr, stride_kvn: gl.constexpr, stride_kvd: gl.constexpr,
+    stride_ob: gl.constexpr, stride_om: gl.constexpr, stride_oh: gl.constexpr, stride_od: gl.constexpr,
+    stride_topk_b: gl.constexpr, stride_topk_m: gl.constexpr, stride_topk_k: gl.constexpr,
     # Compile-time sizes (constexpr so they can size tiles / arange at compile time):
     n: gl.constexpr,       # full KV pool length
     h: gl.constexpr,       # number of heads
