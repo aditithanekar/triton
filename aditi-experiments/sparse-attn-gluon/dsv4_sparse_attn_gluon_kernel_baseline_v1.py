@@ -8,10 +8,11 @@ tokens, each query attends to only `topk` of them. Those positions are chosen
 upstream and handed in as `topk_idxs`; the kernel gathers just those rows and
 runs a standard FlashAttention-style online softmax over the small gathered set.
 
-Status: correctness-first baseline (very unoptimized! to be optimized soon in next pass!) 
+Status: correctness-first baseline (still to be optimized in the next pass!)
 
-It uses `dot_fma` (plain FMA units) instead
-of the MFMA matrix cores, and has no use of LDS, async loading, or pipelining yet. 
+Both matmuls run on the MFMA matrix cores (gfx950 / AMDMFMALayout v4). Still no
+LDS staging, async loading, or pipelining yet -- those are the next steps, and
+the kernel is gather-bound so they're where the real speedups are.
 
 Validated against a PyTorch reference and the TileLang kernel.
 """
@@ -58,17 +59,22 @@ def sparse_attn_kernel(
     # num_stages = 2 # not needed yet (pipelining)
     num_blocks = tl.cdiv(topk, BLOCK)  # number of KV tiles to loop over
 
-    # ---- minimum layouts required for a Gluon dot (dot_fma) ----
-    # 1 BlockedLayout parent + 1 DotOperandLayout per operand; acc uses the BlockedLayout.
+    # ---- layouts ----
+    # `blocked` is used for plain global loads (q, kv, indices).
+    # `mfma_layout` is the AMD matrix-core layout (gfx950 == version 4); the dots run on the MFMA units and their accumulators carry this layout.
+    # DotOperandLayout parents point at mfma_layout, with k_width=8 for bf16.
     blocked: gl.constexpr = gl.BlockedLayout([1, 1], [16, 4], [gl.num_warps(), 1], [1, 0])
-    dot_q_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=0, k_width=0)
-    dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=blocked, operand_index=1, k_width=0)
+    mfma_layout: gl.constexpr = gl.amd.AMDMFMALayout(version=4, instr_shape=[16, 16, 16],
+                                                     transposed=True, warps_per_cta=[gl.num_warps(), 1])
+    dot_q_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=0, k_width=8)
+    dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=1, k_width=8)
 
     # Running online-softmax state, carried across KV tiles:
-    # The [h] vectors use SliceLayout(1, blocked) so they line up with reductions of [h, BLOCK] score tile along its columns (axis 1).
-    acc_o = gl.zeros(shape=[h,d], dtype=gl.float32, layout =blocked)
-    sum_exp = gl.zeros(shape=[h], dtype=gl.float32, layout=gl.SliceLayout(1, blocked))
-    scores_max = gl.full(shape=[h], value=float('-inf'), dtype=gl.float32, layout=gl.SliceLayout(1, blocked))
+    # The [h] vectors use SliceLayout(1, mfma_layout) so they line up with reductions
+    # of the [h, BLOCK] score tile (which now carries mfma_layout) along its columns.
+    acc_o = gl.zeros(shape=[h,d], dtype=gl.float32, layout=mfma_layout)
+    sum_exp = gl.zeros(shape=[h], dtype=gl.float32, layout=gl.SliceLayout(1, mfma_layout))
+    scores_max = gl.full(shape=[h], value=float('-inf'), dtype=gl.float32, layout=gl.SliceLayout(1, mfma_layout))
     
     # **todo for me later change to be gl.allocate_shared_memory(gl.float32, shape=, layout=) and async_load refer to this: https://triton-lang.org/main/getting-started/tutorials/gluon/async-copy.html
     # **later can use warp_pipeline_stage to have pipelining. but for now ignore num_stages
@@ -86,7 +92,7 @@ def sparse_attn_kernel(
     # idxs is used in two orientations: as rows of the kv tile [BLOCK, d] and as
     # columns of acc_s [h, BLOCK]. offs_row indexes the kv rows (dim 0 of that tile).
     offs_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, blocked)) # (this is i) rows of kv tile
-    offs_col = gl.arange(0, BLOCK, layout=gl.SliceLayout(0, blocked)) # cols of acc_s tile
+    offs_col = gl.arange(0, BLOCK, layout=gl.SliceLayout(0, mfma_layout)) # cols of acc_s tile (mfma)
 
     # Loop over the topk KV rows, BLOCK at a time (one tile per iteration).
     for t in range(num_blocks):
@@ -99,8 +105,8 @@ def sparse_attn_kernel(
         kv_dot = gl.convert_layout(gl.permute(kv_global, [1, 0]), dot_k_layout)  # [BLOCK,d] -> K^T [d,BLOCK]
 
         # ---- Scores: acc_s = (q @ K^T) * scale ----
-        acc_s = gl.zeros([h, BLOCK], gl.float32, blocked)
-        acc_s = gl.dot_fma(q_dot, kv_dot, acc=acc_s)
+        acc_s = gl.zeros([h, BLOCK], gl.float32, mfma_layout)
+        acc_s = gl.amd.cdna4.mfma(q_dot, kv_dot, acc_s)
 
         mask_col = (t * BLOCK + offs_col) < topk
         acc_s = gl.where(mask_col[None, :], acc_s, float('-inf'))
@@ -124,20 +130,22 @@ def sparse_attn_kernel(
 
         acc_s_dot = gl.convert_layout(acc_s_cast, dot_q_layout)   # operand_index=0
         kv_v_dot  = gl.convert_layout(kv_global, dot_k_layout)     # operand_index=1, NO transpose
-        acc_o = gl.dot_fma(acc_s_dot, kv_v_dot, acc=acc_o)   #GEMM
+        acc_o = gl.amd.cdna4.mfma(acc_s_dot, kv_v_dot, acc_o)   # P @ V on matrix cores
     
     # ---- Finalize (outside loop after all tiles) ----
     # attn_sink acts like a virtual token that only contributes to the denominator,
     # keeping the softmax stable when very few real tokens are attended to.
-    head_idx = gl.arange(0, h, layout=gl.SliceLayout(1, blocked))
+    head_idx = gl.arange(0, h, layout=gl.SliceLayout(1, mfma_layout))
     sink = gl.load(attn_sink + head_idx)
     sum_exp += gl.exp(sink - scores_max)
 
     acc_o = acc_o / sum_exp[:, None]  # normalize: divide by the softmax denominator
 
+    # acc_o carries mfma_layout; the store pointers use `blocked`, so convert back.
+    acc_o = gl.convert_layout(acc_o, blocked)
 
     # Write this CTA's [h, d] result to o[by, bx, :, :] -- same layout as q.
-    o_ptrs = (o + by*stride_ob + bx*stride_om + head_indices[:, None]*stride_oh + dim_indices[None, :]*stride_od) 
+    o_ptrs = (o + by*stride_ob + bx*stride_om + head_indices[:, None]*stride_oh + dim_indices[None, :]*stride_od)
     gl.store(o_ptrs, acc_o.to(gl.bfloat16))
 
 
@@ -167,13 +175,105 @@ def sparse_attn(
         o = o.narrow(2, 0, h).contiguous()
     return o
 
+# ---------------------------------------------------------------------------
+# Numerics tests: compare the Gluon kernel against a pure-PyTorch FP32 reference.
+# Run with:  pytest dsv4_sparse_attn_gluon_kernel_baseline_v1.py
+#        or: python dsv4_sparse_attn_gluon_kernel_baseline_v1.py  (runs pytest)
+# ---------------------------------------------------------------------------
+import pytest
+
+
+def _sparse_attn_reference(q, kv, attn_sink, topk_idxs, softmax_scale):
+    """Pure-PyTorch FP32 ground truth of the sparse attention algorithm.
+    q [b,s,h,d], kv [b,n,d] (shared across heads), attn_sink [h], topk_idxs [b,s,topk]."""
+    b, s, h, d = q.shape
+    if softmax_scale is None:
+        softmax_scale = (1.0 / d) ** 0.5
+    q_f, kv_f, sink_f = q.float(), kv.float(), attn_sink.float()
+    out = torch.zeros_like(q_f)
+    for bi in range(b):
+        for si in range(s):
+            idxs = topk_idxs[bi, si].long()                          # [topk]
+            kv_g = kv_f[bi, idxs]                                    # [topk, d]
+            scores = torch.matmul(q_f[bi, si], kv_g.T) * softmax_scale   # [h, topk]
+            scores_max = scores.max(dim=1, keepdim=True).values         # [h, 1]
+            exp_scores = torch.exp(scores - scores_max)                 # [h, topk]
+            denom = exp_scores.sum(dim=1) + torch.exp(sink_f - scores_max.squeeze(1))
+            out[bi, si] = torch.matmul(exp_scores, kv_g) / denom[:, None]
+    return out.to(q.dtype)
+
+
+def _make_inputs(b, s, h, d, n, topk, seed, sink_mode, dup_indices):
+    torch.manual_seed(seed)
+    q = torch.randn(b, s, h, d, dtype=torch.bfloat16, device="cuda")
+    kv = torch.randn(b, n, d, dtype=torch.bfloat16, device="cuda")
+    attn_sink = (torch.zeros if sink_mode == "zeros" else torch.randn)(
+        h, dtype=torch.float32, device="cuda")
+    hi = max(1, n // 8) if dup_indices else n   # dup_indices: reuse few distinct rows
+    topk_idxs = torch.randint(0, hi, (b, s, topk), dtype=torch.int32, device="cuda")
+    return q, kv, attn_sink, topk_idxs
+
+
+# (name, b, s, h, d, n, topk, kwargs) -- broad shape + edge-case coverage.
+_CASES = [
+    ("baseline",        dict(b=1, s=128, h=16, d=64,  n=512,  topk=32)),
+    # topk vs BLOCK(=64) boundaries
+    ("topk=1",          dict(b=1, s=64,  h=16, d=64,  n=512,  topk=1)),
+    ("topk=63",         dict(b=1, s=64,  h=16, d=64,  n=512,  topk=63)),
+    ("topk=64",         dict(b=1, s=64,  h=16, d=64,  n=512,  topk=64)),
+    ("topk=65",         dict(b=1, s=64,  h=16, d=64,  n=512,  topk=65)),
+    ("topk=96",         dict(b=1, s=64,  h=16, d=64,  n=512,  topk=96)),
+    ("topk=200",        dict(b=1, s=64,  h=16, d=64,  n=512,  topk=200)),
+    ("topk=512(=n)",    dict(b=1, s=16,  h=16, d=64,  n=512,  topk=512)),
+    # head padding path (h < 16)
+    ("h=1",             dict(b=1, s=64,  h=1,  d=64,  n=512,  topk=32)),
+    ("h=8",             dict(b=1, s=64,  h=8,  d=64,  n=512,  topk=48)),
+    ("h=15",            dict(b=1, s=64,  h=15, d=64,  n=512,  topk=48)),
+    # batch / seqlen
+    ("b=2",             dict(b=2, s=64,  h=16, d=64,  n=512,  topk=48)),
+    ("b=4",             dict(b=4, s=32,  h=16, d=64,  n=512,  topk=48)),
+    ("s=1",             dict(b=1, s=1,   h=16, d=64,  n=512,  topk=48)),
+    ("s=256",           dict(b=1, s=256, h=16, d=64,  n=512,  topk=48)),
+    # head dim
+    ("d=32",            dict(b=1, s=64,  h=16, d=32,  n=512,  topk=48)),
+    ("d=128",           dict(b=1, s=64,  h=16, d=128, n=512,  topk=48)),
+    # KV pool size
+    ("n=64",            dict(b=1, s=64,  h=16, d=64,  n=64,   topk=48)),
+    ("n=2048",          dict(b=1, s=32,  h=16, d=64,  n=2048, topk=64)),
+    # semantic edge cases
+    ("sink=zeros",      dict(b=1, s=64,  h=16, d=64,  n=512,  topk=48, sink_mode="zeros")),
+    ("dup_indices",     dict(b=1, s=64,  h=16, d=64,  n=512,  topk=64, dup_indices=True)),
+    ("custom_scale",    dict(b=1, s=64,  h=16, d=64,  n=512,  topk=48, scale=0.05)),
+    # multiple seeds
+    ("seed=1",          dict(b=1, s=64,  h=16, d=64,  n=512,  topk=48, seed=1)),
+    ("seed=7",          dict(b=1, s=64,  h=16, d=64,  n=512,  topk=48, seed=7)),
+]
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires a GPU")
+@pytest.mark.parametrize("name,cfg", _CASES, ids=[c[0] for c in _CASES])
+def test_sparse_attn_numerics(name, cfg):
+    b, s, h, d, n, topk = cfg["b"], cfg["s"], cfg["h"], cfg["d"], cfg["n"], cfg["topk"]
+    seed = cfg.get("seed", 0)
+    sink_mode = cfg.get("sink_mode", "random")
+    dup_indices = cfg.get("dup_indices", False)
+    scale = cfg.get("scale", None)
+
+    q, kv, attn_sink, topk_idxs = _make_inputs(b, s, h, d, n, topk, seed, sink_mode, dup_indices)
+    ref = _sparse_attn_reference(q, kv, attn_sink, topk_idxs, softmax_scale=scale)
+    out = sparse_attn(q, kv, attn_sink, topk_idxs, softmax_scale=scale)
+    torch.cuda.synchronize()  # ensure kernel is fully complete before comparing
+
+    # NaN/inf appear early when a layout or pipelining bug corrupts the output.
+    assert not torch.isnan(out).any(), "output contains NaN"
+    assert not torch.isinf(out).any(), "output contains inf"
+
+    # bf16 tolerance: differences of this size are just bf16 rounding vs the fp32 reference.
+    torch.testing.assert_close(out, ref, atol=1e-2, rtol=1e-2)
+
+
 if __name__ == "__main__":
-      b, s, h, d, n, topk = 1, 128, 16, 64, 512, 32
-      q = torch.randn(b, s, h, d, dtype=torch.bfloat16, device='cuda')
-      kv = torch.randn(b, n, d, dtype=torch.bfloat16, device='cuda')
-      attn_sink = torch.zeros(h, dtype=torch.float32, device='cuda')
-      topk_idxs = torch.randint(0, n, (b, s, topk), dtype=torch.int32, device='cuda')
-      out = sparse_attn(q, kv, attn_sink, topk_idxs, softmax_scale=None)
+      raise SystemExit(pytest.main([__file__, "-v"]))
       print(out.shape)
     
 
