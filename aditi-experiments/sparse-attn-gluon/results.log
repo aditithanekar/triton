@@ -1,0 +1,8 @@
+label                    | vgpr  | agpr  | spill  | min_us     | tests
+-------------------------|-------|-------|--------|------------|------
+baseline                 | 512   | 256   | 187    | 6666.51    | PASS
+block64                  | 512   | 256   | 187    | 6680.91    | PASS
+block32                  | 508   | 252   | 0      | 5004.73    | PASS
+block16                  | 420   | 164   | 0      | skipped    | FAIL
+block32_retest           | 508   | 252   | 0      | 5020.85    | PASS
+block32_retest2          | 508   | 252   | 0      | 5015.21    | PASS

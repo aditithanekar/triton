@@ -1,0 +1,259 @@
+Rocprofiler-Compute version: 3.4.0
+Profiler choice: rocprofiler-sdk
+Path: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350
+Target: MI350
+Command: python3 benchmark.py
+Kernel Selection: None
+Dispatch Selection: None
+Filtered sections: All
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Collecting Performance Counters
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+[Run 1/20][Approximate profiling time left: pending first measurement...]
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQC_DCACHE_INFLIGHT_LEVEL.txt
+   |-> [rocprofiler-sdk] W20260727 22:07:58.028520 124862501807424 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.353133 sec
+   |-> [rocprofiler-sdk] W20260727 22:07:58.028642 124862501807424 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:00.016910 124862501807424 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:01.437484 124862501807424 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.408842 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:01.446697 124862501807424 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584578_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:01.458476 124862501807424 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584578_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:01.469250 124862501807424 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584578_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:01.473480 124862501807424 simple_timer.cpp:55] [rocprofv3] output generation ::     0.033667 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:01.473927 124862501807424 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.034158 sec
+[Run 2/20][Approximate profiling time left: 1 minute and 35 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQC_ICACHE_INFLIGHT_LEVEL.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:03.313523 124995418432832 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.363028 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:03.313649 124995418432832 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:05.134077 124995418432832 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:06.492924 124995418432832 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.179276 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:06.509420 124995418432832 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584653_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:06.521026 124995418432832 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584653_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:06.532722 124995418432832 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584653_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:06.536676 124995418432832 simple_timer.cpp:55] [rocprofv3] output generation ::     0.034041 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:06.537220 124995418432832 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.034628 sec
+[Run 3/20][Approximate profiling time left: 1 minute and 28 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQ_IFETCH_LEVEL.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:08.343218 135103231853888 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.354544 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:08.343339 135103231853888 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:10.213455 135103231853888 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:11.640561 135103231853888 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.297222 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:11.652359 135103231853888 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584742_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:11.664505 135103231853888 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584742_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:11.678821 135103231853888 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584742_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:11.683209 135103231853888 simple_timer.cpp:55] [rocprofv3] output generation ::     0.038316 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:11.683905 135103231853888 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.039056 sec
+[Run 4/20][Approximate profiling time left: 1 minute and 22 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQ_INST_LEVEL_LDS.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:13.467562 134354536736064 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.305244 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:13.467672 134354536736064 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:15.286667 134354536736064 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:16.747709 134354536736064 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.280037 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:16.756230 134354536736064 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584838_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:16.767737 134354536736064 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584838_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:16.778218 134354536736064 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584838_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:16.782246 134354536736064 simple_timer.cpp:55] [rocprofv3] output generation ::     0.032482 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:16.782750 134354536736064 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.033045 sec
+[Run 5/20][Approximate profiling time left: 1 minute and 17 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQ_INST_LEVEL_SMEM.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:18.538686 137393598444864 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.350699 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:18.538805 137393598444864 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:20.374349 137393598444864 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:21.758233 137393598444864 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.219429 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:21.767328 137393598444864 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584942_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:21.779889 137393598444864 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584942_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:21.791134 137393598444864 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1584942_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:21.796785 137393598444864 simple_timer.cpp:55] [rocprofv3] output generation ::     0.036378 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:21.797366 137393598444864 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.037012 sec
+[Run 6/20][Approximate profiling time left: 1 minute and 11 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQ_INST_LEVEL_VMEM.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:23.623850 137207642867008 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.378395 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:23.624008 137207642867008 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:25.607436 137207642867008 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:27.058143 137207642867008 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.434136 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:27.068452 137207642867008 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585039_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:27.080470 137207642867008 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585039_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:27.092572 137207642867008 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585039_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:27.097409 137207642867008 simple_timer.cpp:55] [rocprofv3] output generation ::     0.035676 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:27.098203 137207642867008 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.036524 sec
+[Run 7/20][Approximate profiling time left: 1 minute and 7 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/SQ_LEVEL_WAVES.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:29.148273 125788700128576 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.360393 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:29.148398 125788700128576 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:31.155708 125788700128576 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:32.521639 125788700128576 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.373242 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:32.530689 125788700128576 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585135_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:32.543880 125788700128576 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585135_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:32.554532 125788700128576 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585135_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:32.558953 125788700128576 simple_timer.cpp:55] [rocprofv3] output generation ::     0.035165 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:32.559470 125788700128576 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.035727 sec
+[Run 8/20][Approximate profiling time left: 1 minute and 2 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_0.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:34.354518 124564595488064 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.341174 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:34.354646 124564595488064 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:36.284165 124564595488064 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:37.673266 124564595488064 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.318620 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:37.681871 124564595488064 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585211_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:37.693278 124564595488064 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585211_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:37.703399 124564595488064 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585211_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:37.707502 124564595488064 simple_timer.cpp:55] [rocprofv3] output generation ::     0.032098 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:37.707922 124564595488064 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.032566 sec
+[Run 9/20][Approximate profiling time left: 57 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_1.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:39.418196 135779928126784 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.378511 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:39.418323 135779928126784 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:41.448146 135779928126784 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:42.876804 135779928126784 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.458481 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:42.886313 135779928126784 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585307_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:42.898437 135779928126784 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585307_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:42.909224 135779928126784 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585307_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:42.913449 135779928126784 simple_timer.cpp:55] [rocprofv3] output generation ::     0.034308 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:42.913944 135779928126784 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.034846 sec
+[Run 10/20][Approximate profiling time left: 51 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_10.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:44.846210 135827987305792 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.371394 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:44.846341 135827987305792 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:46.744374 135827987305792 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:48.041905 135827987305792 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.195563 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:48.061298 135827987305792 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585410_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:48.072464 135827987305792 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585410_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:48.081475 135827987305792 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585410_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:48.085316 135827987305792 simple_timer.cpp:55] [rocprofv3] output generation ::     0.030678 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:48.085744 135827987305792 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.032796 sec
+[Run 11/20][Approximate profiling time left: 46 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_11.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:49.902721 123762341766464 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.351071 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:49.902846 123762341766464 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:51.854937 123762341766464 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:53.169239 123762341766464 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.266393 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:53.183276 123762341766464 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585499_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:53.195894 123762341766464 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585499_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:53.207223 123762341766464 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585499_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:53.212459 123762341766464 simple_timer.cpp:55] [rocprofv3] output generation ::     0.037682 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:53.213046 123762341766464 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.038315 sec
+[Run 12/20][Approximate profiling time left: 41 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_12.txt
+   |-> [rocprofiler-sdk] W20260727 22:08:55.019484 132266050749760 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.345491 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:55.019611 132266050749760 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:56.920295 132266050749760 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:08:58.167551 132266050749760 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.147940 sec
+   |-> [rocprofiler-sdk] E20260727 22:08:58.176727 132266050749760 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585588_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:58.188838 132266050749760 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585588_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:08:58.199919 132266050749760 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585588_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:08:58.204674 132266050749760 simple_timer.cpp:55] [rocprofv3] output generation ::     0.035007 sec
+   |-> [rocprofiler-sdk] W20260727 22:08:58.205095 132266050749760 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.035472 sec
+[Run 13/20][Approximate profiling time left: 36 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_2.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:00.101488 131945007490368 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.370407 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:00.101617 131945007490368 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:02.161235 131945007490368 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:03.520688 131945007490368 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.419071 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:03.529218 131945007490368 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585677_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:03.540649 131945007490368 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585677_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:03.550586 131945007490368 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585677_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:03.554344 131945007490368 simple_timer.cpp:55] [rocprofv3] output generation ::     0.031534 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:03.554744 131945007490368 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.032020 sec
+[Run 14/20][Approximate profiling time left: 31 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_3.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:05.442520 132876968957248 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.423187 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:05.442642 132876968957248 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:07.740453 132876968957248 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:09.425351 132876968957248 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.982709 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:09.435248 132876968957248 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585753_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:09.447803 132876968957248 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585753_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:09.465802 132876968957248 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585753_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:09.471384 132876968957248 simple_timer.cpp:55] [rocprofv3] output generation ::     0.043760 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:09.472327 132876968957248 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.044747 sec
+[Run 15/20][Approximate profiling time left: 26 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_4.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:11.505573 133583706305856 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.391259 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:11.505720 133583706305856 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:13.903499 133583706305856 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:15.536804 133583706305856 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     4.031084 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:15.548727 133583706305856 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585849_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:15.560474 133583706305856 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585849_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:15.571628 133583706305856 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585849_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:15.576215 133583706305856 simple_timer.cpp:55] [rocprofv3] output generation ::     0.034418 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:15.576893 133583706305856 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.035141 sec
+[Run 16/20][Approximate profiling time left: 21 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_5.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:17.514358 136137563477312 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.379936 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:17.514509 136137563477312 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:19.979669 136137563477312 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:21.688548 136137563477312 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     4.174039 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:21.701182 136137563477312 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585966_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:21.713857 136137563477312 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585966_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:21.722192 136137563477312 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1585966_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:21.727248 136137563477312 simple_timer.cpp:55] [rocprofv3] output generation ::     0.033164 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:21.727909 136137563477312 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.033872 sec
+[Run 17/20][Approximate profiling time left: 16 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_6.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:23.872000 125208973542720 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.396991 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:23.872141 125208973542720 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:26.214343 125208973542720 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:27.928861 125208973542720 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     4.056720 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:27.938929 125208973542720 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586077_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:27.950771 125208973542720 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586077_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:27.962604 125208973542720 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586077_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:27.968005 125208973542720 simple_timer.cpp:55] [rocprofv3] output generation ::     0.036600 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:27.968715 125208973542720 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.037362 sec
+[Run 18/20][Approximate profiling time left: 10 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_7.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:30.043100 124884971558208 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.415964 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:30.043292 124884971558208 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:32.432124 124884971558208 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:34.034808 124884971558208 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.991517 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:34.048657 124884971558208 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586167_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:34.061240 124884971558208 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586167_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:34.072918 124884971558208 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586167_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:34.077967 124884971558208 simple_timer.cpp:55] [rocprofv3] output generation ::     0.037193 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:34.078591 124884971558208 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.037846 sec
+[Run 19/20][Approximate profiling time left: 5 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_8.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:36.006130 125060608599360 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.362130 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:36.006283 125060608599360 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:38.377753 125060608599360 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:39.957857 125060608599360 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     3.951574 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:39.972035 125060608599360 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586242_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:39.984590 125060608599360 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586242_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:39.992071 125060608599360 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586242_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:39.997504 125060608599360 simple_timer.cpp:55] [rocprofv3] output generation ::     0.033188 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:39.998123 125060608599360 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.033867 sec
+[Run 20/20][Approximate profiling time left: 0 seconds]...
+[profiling] Current input file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/perfmon/pmc_perf_9.txt
+   |-> [rocprofiler-sdk] W20260727 22:09:42.152900 130641721746752 simple_timer.cpp:55] [rocprofv3] tool initialization ::     0.373803 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:42.153028 130641721746752 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     0.000000 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:44.465868 130641721746752 tool.cpp:2422] HSA version 8.20.1 initialized (instance=0)
+   |-> [rocprofiler-sdk] Output shape: torch.Size([1, 8000, 64, 512])
+   |-> [rocprofiler-sdk] W20260727 22:09:46.292121 130641721746752 simple_timer.cpp:55] [rocprofv3] 'python3 benchmark.py' ::     4.139093 sec
+   |-> [rocprofiler-sdk] E20260727 22:09:46.305495 130641721746752 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586352_kernel_trace.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:46.318196 130641721746752 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586352_counter_collection.csv
+   |-> [rocprofiler-sdk] E20260727 22:09:46.330835 130641721746752 output_stream.cpp:111] Opened result file: /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350/out/pmc_1/5c33af83f33f/1586352_agent_info.csv
+   |-> [rocprofiler-sdk] W20260727 22:09:46.336187 130641721746752 simple_timer.cpp:55] [rocprofv3] output generation ::     0.037820 sec
+   |-> [rocprofiler-sdk] W20260727 22:09:46.336970 130641721746752 simple_timer.cpp:55] [rocprofv3] tool finalization ::     0.038649 sec
+PC sampling data collection skipped as block 21 is not specified.
+[roofline] Checking for roofline.csv in /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350
+[roofline] No roofline data found. Generating...
+[roofline] Empirical Roofline PDFs saved!
+[roofline] Checking for roofline.csv in /root/triton-aditi-fork/aditi-experiments/sparse-attn-gluon/workloads/sparse_attn_baseline/MI350
+[roofline] Empirical Roofline PDFs saved!
