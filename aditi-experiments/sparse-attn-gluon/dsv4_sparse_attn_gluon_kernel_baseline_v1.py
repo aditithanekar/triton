@@ -170,7 +170,7 @@ def sparse_attn(
           q, kv, o, attn_sink, topk_idxs,
           *q.stride(), *kv.stride(), *o.stride(), *topk_idxs.stride(),
           n=kv.size(1), h=H, d=d, topk=topk_idxs.size(2),
-          scale=softmax_scale, BLOCK=64,)
+          scale=softmax_scale, BLOCK=32,)
     if h < 16:
         o = o.narrow(2, 0, h).contiguous()
     return o
