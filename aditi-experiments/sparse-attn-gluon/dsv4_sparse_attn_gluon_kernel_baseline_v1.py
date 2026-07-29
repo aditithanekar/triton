@@ -83,6 +83,8 @@ def sparse_attn_kernel(
     # Index vectors for addressing a 2D tile
     head_indices = gl.arange(0, h, layout=gl.SliceLayout(1, blocked))   # [0, 1, ..., h-1]
     dim_indices = gl.arange(0, d, layout=gl.SliceLayout(0, blocked))   # [0, 1, ..., d-1]
+    v_row_indices = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, dot_k_layout))   # [0, 1, ..., BLOCK-1]
+    v_col_indices = gl.arange(0, d, layout=gl.SliceLayout(0, dot_k_layout))   # [0, 1, ..., d-1]
 
     # Load this CTA's query tile [h, d] once (batch by, query position bx, all heads, all dims), then reuse it for every KV tile in the loop below.
     q_ptrs = (q + by*stride_qb + bx * stride_qm + head_indices[:, None]*stride_qh + dim_indices[None, :]*stride_qd)
@@ -103,6 +105,12 @@ def sparse_attn_kernel(
         mask_kv_idx = idxs != -1
         kv_global = gl.load(kv + by*stride_kvb + idxs[:, None]*stride_kvn + dim_indices[None,:]*stride_kvd, mask=mask_kv_idx[:, None], other=0.0)
         kv_dot = gl.convert_layout(gl.permute(kv_global, [1, 0]), dot_k_layout)  # [BLOCK,d] -> K^T [d,BLOCK]
+
+        # V loaded directly in dot_k layout (no convert needed for the PV matmul)
+        v_mask_row = (t * BLOCK + v_row_indices) < topk
+        v_idxs = gl.load(topk_idxs + by*stride_topk_b + bx*stride_topk_m + (t*BLOCK + v_row_indices)*stride_topk_k, mask=v_mask_row, other=-1)
+        v_mask = v_idxs != -1
+        kv_v = gl.load(kv + by*stride_kvb + v_idxs[:, None]*stride_kvn + v_col_indices[None,:]*stride_kvd, mask=v_mask[:, None], other=0.0)
 
         # ---- Scores: acc_s = (q @ K^T) * scale ----
         acc_s = gl.zeros([h, BLOCK], gl.float32, mfma_layout)
@@ -127,10 +135,8 @@ def sparse_attn_kernel(
         # ---- Accumulate output: acc_o = acc_o*scores_scale + P @ V ----
         acc_o *= scores_scale[:, None]
 
-
         acc_s_dot = gl.convert_layout(acc_s_cast, dot_q_layout)   # operand_index=0
-        kv_v_dot  = gl.convert_layout(kv_global, dot_k_layout)     # operand_index=1, NO transpose
-        acc_o = gl.amd.cdna4.mfma(acc_s_dot, kv_v_dot, acc_o)   # P @ V on matrix cores
+        acc_o = gl.amd.cdna4.mfma(acc_s_dot, kv_v, acc_o)   # P @ V on matrix cores
     
     # ---- Finalize (outside loop after all tiles) ----
     # attn_sink acts like a virtual token that only contributes to the denominator,
