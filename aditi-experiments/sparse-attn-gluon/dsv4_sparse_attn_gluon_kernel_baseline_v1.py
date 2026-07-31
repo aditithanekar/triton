@@ -96,9 +96,7 @@ def sparse_attn_kernel(
     q_block = gl.load(q_ptrs)
     q_dot = gl.convert_layout(q_block, dot_q_layout)  # reshuffle into the dot's operand-0 layout
 
-    # idxs is used in two orientations: as rows of the kv tile [BLOCK, d] and as
-    # columns of acc_s [h, BLOCK]. offs_row indexes the kv rows (dim 0 of that tile).
-    offs_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, blocked)) # (this is i) rows of kv tile
+    # idxs is used as columns of acc_s [h, BLOCK]. offs_row indexes the kv rows (dim 0 of that tile).
     offs_col = gl.arange(0, BLOCK, layout=gl.SliceLayout(0, mfma_layout)) # cols of acc_s tile (mfma)
 
     kv_smem = gl.allocate_shared_memory(gl.bfloat16, [BLOCK, d], kv_smem_layout)
@@ -107,14 +105,6 @@ def sparse_attn_kernel(
 
     # Loop over the topk KV rows, BLOCK at a time (one tile per iteration).
     for t in range(num_blocks):
-        # ---- Gather this tile's KV rows (scattered load; -1 rows masked to 0) ----
-        mask_row = (t * BLOCK + offs_row) < topk
-        idxs = gl.load(topk_idxs + by * stride_topk_b + bx * stride_topk_m + (t * BLOCK + offs_row) * stride_topk_k, mask=mask_row, other=-1)
-
-        mask_kv_idx = idxs != -1
-        kv_global = gl.load(kv + by*stride_kvb + idxs[:, None]*stride_kvn + dim_indices[None,:]*stride_kvd, mask=mask_kv_idx[:, None], other=0.0)
-        kv_dot = gl.convert_layout(gl.permute(kv_global, [1, 0]), dot_k_layout)  # [BLOCK,d] -> K^T [d,BLOCK]
-
         # V: gather straight into LDS (register-free), then read back in dot_k layout (no convert)
         v_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, kv_load_blocked))
         v_col = gl.arange(0, d,     layout=gl.SliceLayout(0, kv_load_blocked))
@@ -125,13 +115,15 @@ def sparse_attn_kernel(
         cdna4_async.buffer_load_to_shared(kv_smem, kv + by*stride_kvb, v_offsets, mask=v_mask[:, None])
         cdna4_async.commit_group()
         cdna4_async.wait_group(0)
-        kv_v = kv_smem.load(layout=dot_k_layout)
+        kv_dot = kv_smem.permute([1, 0]).load(layout=dot_k_layout)
 
         # ---- Scores: acc_s = (q @ K^T) * scale ----
         acc_s = gl.zeros([h, BLOCK], gl.float32, mfma_layout)
-        acc_s = gl.amd.cdna4.mfma(q_dot, kv_dot, acc_s)
-
+        acc_s = gl.amd.cdna4.mfma(q_dot, kv_dot, acc_s)  #moved to be closer to kv_dot load
         mask_col = (t * BLOCK + offs_col) < topk
+
+        kv_v = kv_smem.load(layout=dot_k_layout) # not needed until the 2nd mfma
+        
         acc_s = gl.where(mask_col[None, :], acc_s, float('-inf'))
         acc_s = acc_s * scale
 
