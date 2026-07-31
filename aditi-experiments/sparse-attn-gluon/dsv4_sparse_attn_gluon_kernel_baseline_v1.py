@@ -10,9 +10,10 @@ runs a standard FlashAttention-style online softmax over the small gathered set.
 
 Status: correctness-first baseline (still to be optimized in the next pass!)
 
-Both matmuls run on the MFMA matrix cores (gfx950 / AMDMFMALayout v4). Still no
-LDS staging, async loading, or pipelining yet -- those are the next steps, and
-the kernel is gather-bound so they're where the real speedups are.
+Both matmuls run on the MFMA matrix cores (gfx950 / AMDMFMALayout v4). V is staged
+through LDS (async buffer_load_to_shared, then read directly into the PV dot layout
+so no convert_layout is needed). K^T still goes through a register convert, and
+there is no pipelining yet -- those are the next optimization steps.
 
 Validated against a PyTorch reference and the TileLang kernel.
 """
@@ -25,7 +26,7 @@ import triton.language as tl
 from triton.experimental import gluon
 from triton.experimental.gluon import language as gl
 # from triton.experimental.gluon.language.amd import AMDMFMALayout, warp_pipeline_stage  # use these imports later! 
-# from triton.experimental.gluon.language.amd.cdna4 import async_copy as cdna4_async
+from triton.experimental.gluon.language.amd.cdna4 import async_copy as cdna4_async
 
 @gluon.jit
 def sparse_attn_kernel(
@@ -69,6 +70,15 @@ def sparse_attn_kernel(
     dot_q_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=0, k_width=8)
     dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=1, k_width=8)
 
+    # Layouts for LDS staging of V.
+    # kv_smem_layout: how V sits in LDS. Trivial swizzle (no bank-conflict avoidance
+    # yet); an MFMA dot-operand read requires a swizzled shared layout with vec >= k_width(8).
+    # kv_load_blocked: the blocked layout for the global->LDS load. Each thread must load a
+    # 128-bit (8x bf16) contiguous chunk and the lanes must exactly cover d, so
+    # threadsPerWarp = [64/(d/8), d/8]; otherwise direct-to-LDS fails to lower.
+    kv_smem_layout: gl.constexpr = gl.SwizzledSharedLayout(1, 1, 1, [1, 0])
+    kv_load_blocked: gl.constexpr = gl.BlockedLayout([1, 8], [64 // (d // 8), d // 8], [gl.num_warps(), 1], [1, 0])
+
     # Running online-softmax state, carried across KV tiles:
     # The [h] vectors use SliceLayout(1, mfma_layout) so they line up with reductions
     # of the [h, BLOCK] score tile (which now carries mfma_layout) along its columns.
@@ -76,16 +86,11 @@ def sparse_attn_kernel(
     sum_exp = gl.zeros(shape=[h], dtype=gl.float32, layout=gl.SliceLayout(1, mfma_layout))
     scores_max = gl.full(shape=[h], value=float('-inf'), dtype=gl.float32, layout=gl.SliceLayout(1, mfma_layout))
     
-    # **todo for me later change to be gl.allocate_shared_memory(gl.float32, shape=, layout=) and async_load refer to this: https://triton-lang.org/main/getting-started/tutorials/gluon/async-copy.html
     # **later can use warp_pipeline_stage to have pipelining. but for now ignore num_stages
-
 
     # Index vectors for addressing a 2D tile
     head_indices = gl.arange(0, h, layout=gl.SliceLayout(1, blocked))   # [0, 1, ..., h-1]
     dim_indices = gl.arange(0, d, layout=gl.SliceLayout(0, blocked))   # [0, 1, ..., d-1]
-    v_row_indices = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, dot_k_layout))   # [0, 1, ..., BLOCK-1]
-    v_col_indices = gl.arange(0, d, layout=gl.SliceLayout(0, dot_k_layout))   # [0, 1, ..., d-1]
-
     # Load this CTA's query tile [h, d] once (batch by, query position bx, all heads, all dims), then reuse it for every KV tile in the loop below.
     q_ptrs = (q + by*stride_qb + bx * stride_qm + head_indices[:, None]*stride_qh + dim_indices[None, :]*stride_qd)
     q_block = gl.load(q_ptrs)
@@ -95,6 +100,10 @@ def sparse_attn_kernel(
     # columns of acc_s [h, BLOCK]. offs_row indexes the kv rows (dim 0 of that tile).
     offs_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, blocked)) # (this is i) rows of kv tile
     offs_col = gl.arange(0, BLOCK, layout=gl.SliceLayout(0, mfma_layout)) # cols of acc_s tile (mfma)
+
+    kv_smem = gl.allocate_shared_memory(gl.bfloat16, [BLOCK, d], kv_smem_layout)
+    kv_smem.store(gl.zeros([BLOCK, d], gl.bfloat16, kv_load_blocked)) # zero out for buffer_load_to_share to avoid nans from writing masked values
+    gl.barrier()
 
     # Loop over the topk KV rows, BLOCK at a time (one tile per iteration).
     for t in range(num_blocks):
@@ -106,11 +115,17 @@ def sparse_attn_kernel(
         kv_global = gl.load(kv + by*stride_kvb + idxs[:, None]*stride_kvn + dim_indices[None,:]*stride_kvd, mask=mask_kv_idx[:, None], other=0.0)
         kv_dot = gl.convert_layout(gl.permute(kv_global, [1, 0]), dot_k_layout)  # [BLOCK,d] -> K^T [d,BLOCK]
 
-        # V loaded directly in dot_k layout (no convert needed for the PV matmul)
-        v_mask_row = (t * BLOCK + v_row_indices) < topk
-        v_idxs = gl.load(topk_idxs + by*stride_topk_b + bx*stride_topk_m + (t*BLOCK + v_row_indices)*stride_topk_k, mask=v_mask_row, other=-1)
+        # V: gather straight into LDS (register-free), then read back in dot_k layout (no convert)
+        v_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, kv_load_blocked))
+        v_col = gl.arange(0, d,     layout=gl.SliceLayout(0, kv_load_blocked))
+        v_mask_row = (t * BLOCK + v_row) < topk
+        v_idxs = gl.load(topk_idxs + by*stride_topk_b + bx*stride_topk_m + (t*BLOCK + v_row)*stride_topk_k, mask=v_mask_row, other=-1)
         v_mask = v_idxs != -1
-        kv_v = gl.load(kv + by*stride_kvb + v_idxs[:, None]*stride_kvn + v_col_indices[None,:]*stride_kvd, mask=v_mask[:, None], other=0.0)
+        v_offsets = v_idxs[:, None]*stride_kvn + v_col[None, :]*stride_kvd
+        cdna4_async.buffer_load_to_shared(kv_smem, kv + by*stride_kvb, v_offsets, mask=v_mask[:, None])
+        cdna4_async.commit_group()
+        cdna4_async.wait_group(0)
+        kv_v = kv_smem.load(layout=dot_k_layout)
 
         # ---- Scores: acc_s = (q @ K^T) * scale ----
         acc_s = gl.zeros([h, BLOCK], gl.float32, mfma_layout)
