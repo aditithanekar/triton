@@ -70,12 +70,14 @@ def sparse_attn_kernel(
     dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=1, k_width=8)
 
     # Layouts for LDS staging of V.
-    # kv_smem_layout: how V sits in LDS. Trivial swizzle (no bank-conflict avoidance
-    # yet); an MFMA dot-operand read requires a swizzled shared layout with vec >= k_width(8).
+    # kv_smem_layout: how KV sits in LDS. Swizzled to avoid bank conflicts on the MFMA
+    # dot-operand reads; vec MUST be >= k_width(8) or the operand is silently corrupted
+    # (wrong numbers, not a compile error). (vec=8, per_phase=1, max_phase=32) was the
+    # sweep winner at d=512 -- cut bank conflicts and ~36% off wall-clock vs trivial (1,1,1).
     # kv_load_blocked: the blocked layout for the global->LDS load. Each thread must load a
     # 128-bit (8x bf16) contiguous chunk and the lanes must exactly cover d, so
     # threadsPerWarp = [64/(d/8), d/8]; otherwise direct-to-LDS fails to lower.
-    kv_smem_layout: gl.constexpr = gl.SwizzledSharedLayout(1, 1, 1, [1, 0])
+    kv_smem_layout: gl.constexpr = gl.SwizzledSharedLayout(8, 1, 32, [1, 0])
     kv_load_blocked: gl.constexpr = gl.BlockedLayout([1, 8], [64 // (d // 8), d // 8], [gl.num_warps(), 1], [1, 0])
 
     # Running online-softmax state, carried across KV tiles:
