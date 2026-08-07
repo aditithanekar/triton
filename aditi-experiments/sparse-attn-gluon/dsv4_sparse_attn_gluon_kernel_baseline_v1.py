@@ -64,7 +64,11 @@ def sparse_attn_kernel(
     # `mfma_layout` is the AMD matrix-core layout (gfx950 == version 4); the dots run on the MFMA units and their accumulators carry this layout.
     # DotOperandLayout parents point at mfma_layout, with k_width=8 for bf16.
     blocked: gl.constexpr = gl.BlockedLayout([1, 8], [16, 4], [gl.num_warps(), 1], [1, 0])
-    mfma_layout: gl.constexpr = gl.amd.AMDMFMALayout(version=4, instr_shape=[16, 16, 16],
+    # instr_shape=[16,16,32] is the NATIVE CDNA4 bf16 MFMA (K=32). Beats [16,16,16]
+    # (the legacy "1K" intrinsic, K=16): double-K halves the MFMA-instruction count and
+    # the lgkmcnt staircase feeding them (the critical path), and uses fewer registers.
+    # Swept 2026-08-05: [16,16,32] fastest + lowest VGPR; [32,32,16] spills (too big).
+    mfma_layout: gl.constexpr = gl.amd.AMDMFMALayout(version=4, instr_shape=[16, 16, 32],
                                                      transposed=True, warps_per_cta=[gl.num_warps(), 1])
     dot_q_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=0, k_width=8)
     dot_k_layout: gl.constexpr = gl.DotOperandLayout(parent=mfma_layout, operand_index=1, k_width=8)
