@@ -118,17 +118,22 @@ def sparse_attn_kernel(
     # ---- Prologue: prefetch tile 0 so the pipeline starts with one load in flight ----
     v_row = gl.arange(0, BLOCK, layout=gl.SliceLayout(1, kv_load_blocked))
     v_col = gl.arange(0, d,     layout=gl.SliceLayout(0, kv_load_blocked))
+    # Positional validity mask (pure position arithmetic, no data dependency) -- replaces the
+    # old other=-1 sentinel + (v_idxs != -1) round-trip. Whether a row is real is knowable from
+    # its position (t*BLOCK+v_row < topk), so no -1 tagging + re-test needed.
+    row_valid0 = (0*BLOCK + v_row) < topk
     v_idxs = gl.load(topk_idxs + by*stride_topk_b + bx*stride_topk_m + (0*BLOCK + v_row)*stride_topk_k,
-                     mask=(0*BLOCK + v_row) < topk, other=-1)
+                     mask=row_valid0)
     v_offsets = v_idxs[:, None]*stride_kvn + v_col[None, :]*stride_kvd
-    cdna4_async.buffer_load_to_shared(kv_smem.index(0), kv + by*stride_kvb, v_offsets, mask=(v_idxs != -1)[:, None])
+    cdna4_async.buffer_load_to_shared(kv_smem.index(0), kv + by*stride_kvb, v_offsets, mask=row_valid0[:, None])
     cdna4_async.commit_group()
 
     # Loop over the topk KV rows, BLOCK at a time (one tile per iteration).
     for t in range(num_blocks):
         tn = t + 1
+        row_valid = (tn*BLOCK + v_row) < topk   # positional mask; no -1 sentinel needed
         v_idxs = gl.load(topk_idxs + by*stride_topk_b + bx*stride_topk_m + (tn*BLOCK + v_row)*stride_topk_k,
-                         mask=(tn*BLOCK + v_row) < topk, other=-1)
+                         mask=row_valid)
         cur = t % NUM_BUFFERS       # slot holding tile t (already in flight from prev iter / prologue)
         nxt = (t + 1) % NUM_BUFFERS # slot we prefetch tile t+1 into
         v_offsets = v_idxs[:, None]*stride_kvn + v_col[None, :]*stride_kvd
@@ -142,7 +147,7 @@ def sparse_attn_kernel(
         # single wait_group(1) below is always correct (no last-iteration special case).
         gl.barrier()
 
-        cdna4_async.buffer_load_to_shared(kv_smem.index(nxt), kv + by*stride_kvb, v_offsets, mask=(v_idxs != -1)[:, None])
+        cdna4_async.buffer_load_to_shared(kv_smem.index(nxt), kv + by*stride_kvb, v_offsets, mask=row_valid[:, None])
         cdna4_async.commit_group()
 
         # ---- Wait for tile t only (the OLDER of the 2 in-flight groups); the tile-(t+1)
