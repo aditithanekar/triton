@@ -20,6 +20,7 @@ Validated against a PyTorch reference and the TileLang kernel.
 """
 
 import argparse
+from dataclasses import dataclass
 
 import torch
 import triton
@@ -28,6 +29,23 @@ from triton.experimental import gluon
 from triton.experimental.gluon import language as gl
 # from triton.experimental.gluon.language.amd import AMDMFMALayout, warp_pipeline_stage  # use these imports later!
 from triton.experimental.gluon.language.amd.cdna4 import async_copy as cdna4_async
+
+
+@dataclass(frozen=True)
+class _SparseAttnConfig:
+    num_buffers: int
+    num_warps: int
+    head_block: int
+    swizzle: tuple[int, int, int]
+
+
+# Offline-selected winners. Unknown shapes deliberately use the robust
+# single-buffer kernel below; there is no runtime timing/autotuning.
+_TUNED_CONFIGS = {
+    # b, s, h, d, n, topk
+    (1, 8000, 32, 512, 8000, 512): _SparseAttnConfig(2, 4, 32, (8, 1, 32)),
+    (1, 8000, 64, 256, 8000, 512): _SparseAttnConfig(2, 4, 64, (16, 1, 32)),
+}
 
 @gluon.jit
 def sparse_attn_kernel(
@@ -183,6 +201,22 @@ def sparse_attn(
     q: torch.Tensor, kv: torch.Tensor, attn_sink: torch.Tensor, topk_idxs: torch.Tensor, softmax_scale: float
 ) -> torch.Tensor:
     b, s, h, d = q.size() #b = batch size, s = sequence length, h = num of attention heads, d=head dimension
+    config = _TUNED_CONFIGS.get((b, s, h, d, kv.size(1), topk_idxs.size(2)))
+    if config is not None:
+        from dsv4_ktpipe import sparse_attn as tuned_sparse_attn
+
+        return tuned_sparse_attn(
+            q,
+            kv,
+            attn_sink,
+            topk_idxs,
+            softmax_scale,
+            num_buffers=config.num_buffers,
+            head_block=config.head_block,
+            num_warps=config.num_warps,
+            swizzle=config.swizzle,
+            pipeline_variant=0,
+        )
     # Pad heads to 16 for kernel efficiency (stripped after)
     if h < 16:
         q = torch.cat([q, q.new_zeros(b, s, 16 - h, d)], dim=2)
